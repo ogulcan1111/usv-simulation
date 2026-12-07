@@ -1,0 +1,20 @@
+{
+  "logging": {
+    "file_path": "logs/usv.log",
+    "level": "debug",
+    "pattern": "[%Y-%m-%d %H:%M:%S.%e] [thread %t] [%l] %v",
+    "max_file_size": 1048576,
+    "max_files": 3
+  },
+  "gps": { "period_ms": 500, "start_lat": 41.0, "start_lon": 39.7, "drift": 0.0001 },
+  "distance": { "period_ms": 200, "min_m": 0.5, "max_m": 30.0 },
+  "navigation": {
+    "strategy": "avoid",
+    "safe_distance_m": 5.0,
+    "cruise_speed": 2.0,
+    "slow_speed": 0.5,
+    "turn_rate_deg": 15.0,
+    "control_period_ms": 100
+  },
+  "simulation": { "duration_s": 20, "sensors": ["gps", "distance"] }
+}

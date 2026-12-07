@@ -1,0 +1,15 @@
+#include "GpsSensor.hpp"
+#include <spdlog/spdlog.h>
+
+GpsSensor::GpsSensor(const Config& c, std::weak_ptr<SharedState> state)
+    : Sensor("GPS", std::chrono::milliseconds(c.get<int>("gps", "period_ms")), std::move(state)),
+      position_{c.get<double>("gps", "start_lat"), c.get<double>("gps", "start_lon")},
+      rng_(std::random_device{}()),
+      drift_(-c.get<double>("gps", "drift"), c.get<double>("gps", "drift")) {}
+
+void GpsSensor::sample(SharedState& state) {
+    position_.latitude  += drift_(rng_);
+    position_.longitude += drift_(rng_);
+    state.setGps(position_);
+    spdlog::debug("GPS: {:.6f}, {:.6f}", position_.latitude, position_.longitude);
+}

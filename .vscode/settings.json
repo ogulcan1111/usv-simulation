@@ -1,0 +1,15 @@
+{
+  "cmake.configureSettings": {
+    "CMAKE_CXX_COMPILER": "/opt/homebrew/bin/g++-16",
+    "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+  },
+  "cmake.generator": "Ninja",
+  "cmake.debugConfig": {
+    "args": ["config/config.json"],
+    "cwd": "${workspaceFolder}"
+  },
+  "C_Cpp.default.compilerPath": "/opt/homebrew/bin/g++-16",
+  "C_Cpp.default.cppStandard": "c++20",
+  "C_Cpp.default.includePath": ["${workspaceFolder}/include"],
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json"
+}
