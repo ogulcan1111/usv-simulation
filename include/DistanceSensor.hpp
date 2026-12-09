@@ -2,6 +2,7 @@
 #include "Config.hpp"
 #include "Sensor.hpp"
 #include <random>
+#include <vector>
 
 class DistanceSensor : public Sensor {
 public:
@@ -12,6 +13,8 @@ protected:
     void sample(SharedState& state) override;
 
 private:
+    std::vector<double> rayAngles_;
+    double maxRange_;
     std::mt19937 rng_;
-    std::uniform_real_distribution<double> distance_;
+    std::uniform_real_distribution<double> noise_;
 };

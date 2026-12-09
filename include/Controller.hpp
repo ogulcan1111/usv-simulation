@@ -2,14 +2,24 @@
 #include "NavigationStrategy.hpp"
 #include "SharedState.hpp"
 #include <chrono>
+#include <cstddef>
+#include <fstream>
 #include <memory>
+#include <string>
 #include <thread>
+
+struct ControllerSettings {
+    std::chrono::milliseconds simPeriod{};    // simulasyon saatindeki adim (dt)
+    std::chrono::milliseconds sleepPeriod{};  // gercek bekleme (time_scale'e bolunmus)
+    std::string csvPath;
+    std::size_t logEveryTicks{};
+};
 
 class Controller {
 public:
     Controller(std::shared_ptr<SharedState> state,
                std::unique_ptr<NavigationStrategy> strategy,
-               std::chrono::milliseconds period);
+               ControllerSettings settings);
     ~Controller() { stop(); }
 
     void start();
@@ -20,6 +30,7 @@ private:
 
     std::shared_ptr<SharedState> state_;
     std::unique_ptr<NavigationStrategy> strategy_;
-    std::chrono::milliseconds period_;
+    ControllerSettings settings_;
+    std::ofstream csvFile_;
     std::jthread worker_;
 };

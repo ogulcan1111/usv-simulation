@@ -1,20 +1,65 @@
 {
-  "logging": {
-    "file_path": "logs/usv.log",
-    "level": "debug",
-    "pattern": "[%Y-%m-%d %H:%M:%S.%e] [thread %t] [%l] %v",
-    "max_file_size": 1048576,
-    "max_files": 3
+  "simulation": {
+    "duration_s": 120,
+    "time_scale": 10.0,
+    "min_sleep_ms": 1,
+    "poll_ms": 50,
+    "log_every_ticks": 10,
+    "start_heading_deg": 0.0,
+    "sensors": ["gps", "distance"],
+    "telemetry_csv": "telemetry.csv"
   },
-  "gps": { "period_ms": 500, "start_lat": 41.0, "start_lon": 39.7, "drift": 0.0001 },
-  "distance": { "period_ms": 200, "min_m": 0.5, "max_m": 30.0 },
+  "physics": {
+    "meters_per_deg_lat": 111320.0,
+    "arrival_radius_m": 4.0,
+    "vehicle_radius_m": 2.0
+  },
+  "scenario": {
+    "seed": -1,
+    "output_json": "scenario.json",
+    "goal_distance_m": 140.0,
+    "goal_lateral_max_m": 25.0,
+    "goal_clearance_m": 10.0,
+    "obstacle_count": 5,
+    "max_attempts": 200,
+    "obstacle_north_min_m": 25.0,
+    "obstacle_north_max_m": 115.0,
+    "obstacle_east_range_m": 40.0,
+    "first_obstacle_east_m": 1.0,
+    "radius_min_m": 6.0,
+    "radius_max_m": 10.5,
+    "min_gap_m": 14.0
+  },
+  "gps": {
+    "period_ms": 200,
+    "start_lat": 41.00600,
+    "start_lon": 39.71680,
+    "drift": 0.000005
+  },
+  "distance": {
+    "period_ms": 100,
+    "ray_count": 19,
+    "fov_deg": 140.0,
+    "max_range_m": 60.0,
+    "noise_m": 0.15
+  },
   "navigation": {
     "strategy": "avoid",
-    "safe_distance_m": 5.0,
-    "cruise_speed": 2.0,
-    "slow_speed": 0.5,
-    "turn_rate_deg": 15.0,
-    "control_period_ms": 100
+    "control_period_ms": 200,
+    "safe_distance_m": 22.0,
+    "cruise_speed": 4.0,
+    "slow_speed": 2.0,
+    "turn_rate_deg": 35.0,
+    "steer_gain": 1.6,
+    "clearance_rays": 2,
+    "slow_ratio": 0.65,
+    "hysteresis": 0.5
   },
-  "simulation": { "duration_s": 20, "sensors": ["gps", "distance"] }
+  "logging": {
+    "file_path": "logs/usv.log",
+    "max_file_size": 1048576,
+    "max_files": 3,
+    "level": "info",
+    "pattern": "[%H:%M:%S.%e] [%^%l%$] %v"
+  }
 }
