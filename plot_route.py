@@ -47,13 +47,18 @@ for i, obs in enumerate(scen["obstacles"]):
 ax.scatter([0], [0], color="#2ec4b6", s=100, zorder=5, label="Başlangıç")
 ax.scatter([gx], [gy], color="#ffbe0b", marker="*", s=260, zorder=6, label="Hedef (Waypoint)")
 
-# Hareketli iz, sonar halkası ve tekne gövdesi
+# Hareketli iz ve sonar halkası
 trail_line, = ax.plot([], [], color="#4cc9f0", linewidth=2.2, label="İDA Rotası")
-sonar_circle = Circle((0, 0), 25, fill=False, edgecolor="#4cc9f0", linestyle=":", alpha=0.5)
+sonar_circle = Circle((0, 0), 22, fill=False, edgecolor="#4cc9f0", linestyle=":", alpha=0.5)
 ax.add_patch(sonar_circle)
 
-boat_poly = Polygon([[0, 0], [0, 0], [0, 0]], closed=True, color="#ffffff", zorder=7)
-ax.add_patch(boat_poly)
+# Çok katmanlı gemi silueti: ana gövde, güverte/köprü üstü ve pruva feneri
+hull_poly = Polygon([[0, 0]], closed=True, facecolor="#f8f9fa", edgecolor="#00b4d8", linewidth=1.4, zorder=7)
+cabin_poly = Polygon([[0, 0]], closed=True, facecolor="#1d3557", edgecolor="#90e0ef", linewidth=1.0, zorder=8)
+bow_light, = ax.plot([], [], marker="o", markersize=4, color="#ffbe0b", zorder=9)
+
+ax.add_patch(hull_poly)
+ax.add_patch(cabin_poly)
 
 hud_text = ax.text(0.02, 0.97, "", transform=ax.transAxes, color="white",
                    fontsize=10, verticalalignment="top", family="monospace",
@@ -69,22 +74,48 @@ ax.set_ylabel("Kuzey - Güney (Metre)", color="white")
 ax.set_title("KTÜ İDA Otonom Navigasyon Simülasyonu (Canlı)", color="white", fontsize=13, pad=12)
 ax.legend(loc="lower right", facecolor="#08121e", labelcolor="white")
 
-def get_boat_vertices(x, y, heading_deg):
-    # Tekne burnu pruva açısına göre döner
+def transform_pts(pts, x, y, heading_deg):
     rad = math.radians(90 - heading_deg)
-    L, W = 5.5, 2.4
-    pts = [(L, 0), (-L * 0.7, W), (-L * 0.7, -W)]
-    return [(x + px * math.cos(rad) - py * math.sin(rad),
-             y + px * math.sin(rad) + py * math.cos(rad)) for px, py in pts]
+    c, s = math.cos(rad), math.sin(rad)
+    return [(x + px * c - py * s, y + px * s + py * c) for px, py in pts]
+
+def get_ship_parts(x, y, heading_deg):
+    # Tekne boyu ~9m, eni ~3.6m (sivri burun, kavisli borda, düz kıç)
+    hull_local = [
+        (4.8,  0.0),   # Sivri pruva (burun)
+        (2.4,  1.4),   # Sağ baş omuzluk
+        (-1.5, 1.8),   # Sağ borda (geniş gövde)
+        (-4.2, 1.3),   # Sağ kıç omuzluk
+        (-4.5, 0.0),   # Kıç orta (dümen)
+        (-4.2, -1.3),  # Sol kıç omuzluk
+        (-1.5, -1.8),  # Sol borda
+        (2.4, -1.4),   # Sol baş omuzluk
+    ]
+    # Orta-arka kısımda kaptan köşkü / sensör kulesi
+    cabin_local = [
+        (1.0,  0.0),
+        (-0.4, 0.85),
+        (-2.4, 0.85),
+        (-2.4, -0.85),
+        (-0.4, -0.85),
+    ]
+    hull_pts = transform_pts(hull_local, x, y, heading_deg)
+    cabin_pts = transform_pts(cabin_local, x, y, heading_deg)
+    bow_pt = hull_pts[0]
+    return hull_pts, cabin_pts, bow_pt
 
 def update(frame):
     r = rows[frame]
     x, y = xs[frame], ys[frame]
     trail_line.set_data(xs[:frame + 1], ys[:frame + 1])
-    boat_poly.set_xy(get_boat_vertices(x, y, r["heading"]))
+
+    hull_pts, cabin_pts, bow_pt = get_ship_parts(x, y, r["heading"])
+    hull_poly.set_xy(hull_pts)
+    cabin_poly.set_xy(cabin_pts)
+    bow_light.set_data([bow_pt[0]], [bow_pt[1]])
     sonar_circle.center = (x, y)
 
-    status = "ENGELDEN KACINIYOR!" if r["dist"] < 25.0 else "HEDEFE ILERLIYOR"
+    status = "ENGELDEN KACINIYOR!" if r["dist"] < 22.0 else "HEDEFE ILERLIYOR"
     hud_text.set_text(
         f"Süre   : {r['t']:4.1f} s\n"
         f"Hız    : {r['speed']:4.1f} m/s\n"
@@ -92,7 +123,7 @@ def update(frame):
         f"Sonar  : {r['dist']:5.1f} m\n"
         f"Durum  : {status}"
     )
-    return trail_line, boat_poly, sonar_circle, hud_text
+    return trail_line, hull_poly, cabin_poly, bow_light, sonar_circle, hud_text
 
 ani = FuncAnimation(fig, update, frames=len(rows), interval=60, blit=True, repeat=True)
 plt.tight_layout()
